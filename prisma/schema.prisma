@@ -1,0 +1,295 @@
+// KidMap — relational schema (PostgreSQL / Supabase).
+// Run with Prisma, or translate to Supabase SQL migrations.
+// Row-Level Security note: every table with a familyId should be
+// guarded by an RLS policy scoping rows to the requesting user's family.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Identity ───────────────────────────────────────────────
+enum Role {
+  PARENT
+  GRANDPARENT
+  CAREGIVER
+  TEACHER
+  THERAPIST
+}
+
+model User {
+  id         String       @id @default(cuid())
+  email      String       @unique
+  name       String?
+  avatarUrl  String?
+  createdAt  DateTime     @default(now())
+  members    FamilyMember[]
+  messages   AIMessage[]
+  bookmarks  Bookmark[]
+  achievements ParentAchievement[]
+}
+
+model Family {
+  id        String         @id @default(cuid())
+  name      String?
+  createdAt DateTime       @default(now())
+  members   FamilyMember[]
+  children  Child[]
+}
+
+model FamilyMember {
+  id       String @id @default(cuid())
+  family   Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  familyId String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  role     Role   @default(PARENT)
+
+  @@unique([familyId, userId])
+}
+
+// ─── Child ──────────────────────────────────────────────────
+enum Gender {
+  GIRL
+  BOY
+  OTHER
+}
+
+model Child {
+  id           String   @id @default(cuid())
+  family       Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  familyId     String
+  name         String
+  birthday     DateTime
+  gender       Gender
+  photoUrl     String?
+  heightCm     Float?
+  weightKg     Float?
+  languages    String[]
+  country      String?
+  timezone     String?
+  premature    Boolean  @default(false)
+  daycare      Boolean  @default(false)
+  temperament  String?
+  favorites    String[]
+  allergies    String[]
+  medicalNotes String?
+  createdAt    DateTime @default(now())
+
+  milestones     Milestone[]
+  activityLogs   ActivityLog[]
+  journalEntries JournalEntry[]
+  reports        Report[]
+  notifications  Notification[]
+  conversations  AIConversation[]
+  growthMetrics  GrowthMetric[]
+  routineItems   RoutineItem[]
+
+  @@index([familyId])
+}
+
+// ─── Development ────────────────────────────────────────────
+enum Category {
+  LANGUAGE
+  MOTOR
+  CREATIVITY
+  PROBLEM
+  EMOTIONAL
+  SOCIAL
+  CONFIDENCE
+  EXECUTIVE
+}
+
+model Milestone {
+  id           String    @id @default(cuid())
+  child        Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  childId      String
+  key          String    // stable catalog key (e.g. "first_words")
+  label        String
+  category     Category
+  typicalRange String    // e.g. "9–14 months"
+  achieved     Boolean   @default(false)
+  achievedAt   DateTime?
+  note         String?
+  photoUrl     String?
+  videoUrl     String?
+
+  @@index([childId])
+}
+
+// Global activity catalog (not per-child)
+model Activity {
+  id         String        @id @default(cuid())
+  title      String
+  category   Category
+  minutes    Int
+  difficulty String
+  minMonths  Int
+  maxMonths  Int
+  summary    String
+  materials  String[]
+  prep       String
+  science    String
+  outcome    String
+  logs       ActivityLog[]
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  child       Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  childId     String
+  activity    Activity @relation(fields: [activityId], references: [id])
+  activityId  String
+  completedAt DateTime @default(now())
+
+  @@index([childId])
+}
+
+model JournalEntry {
+  id        String   @id @default(cuid())
+  child     Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  childId   String
+  date      DateTime @default(now())
+  emoji     String?
+  text      String
+  category  Category?
+  photoUrl  String?
+  createdAt DateTime @default(now())
+
+  @@index([childId, date])
+}
+
+enum ReportType {
+  WEEKLY
+  MONTHLY
+}
+
+model Report {
+  id            String     @id @default(cuid())
+  child         Child      @relation(fields: [childId], references: [id], onDelete: Cascade)
+  childId       String
+  type          ReportType
+  periodStart   DateTime
+  periodEnd     DateTime
+  summary       String
+  strengths     String[]
+  emergingSkills String[]
+  nextActivities String[]
+  pdfUrl        String?
+  createdAt     DateTime   @default(now())
+
+  @@index([childId])
+}
+
+model GrowthMetric {
+  id        String   @id @default(cuid())
+  child     Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  childId   String
+  measuredAt DateTime @default(now())
+  heightCm  Float?
+  weightKg  Float?
+  headCm    Float?
+
+  @@index([childId, measuredAt])
+}
+
+model RoutineItem {
+  id       String @id @default(cuid())
+  child    Child  @relation(fields: [childId], references: [id], onDelete: Cascade)
+  childId  String
+  time     String // "HH:mm"
+  label    String
+  icon     String
+  color    String
+  sort     Int    @default(0)
+
+  @@index([childId])
+}
+
+// ─── AI ─────────────────────────────────────────────────────
+model AIConversation {
+  id        String      @id @default(cuid())
+  child     Child       @relation(fields: [childId], references: [id], onDelete: Cascade)
+  childId   String
+  title     String?
+  createdAt DateTime    @default(now())
+  messages  AIMessage[]
+
+  @@index([childId])
+}
+
+enum AIRole {
+  USER
+  COACH
+}
+
+model AIMessage {
+  id             String         @id @default(cuid())
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  author         User?          @relation(fields: [authorId], references: [id])
+  authorId       String?
+  role           AIRole
+  text           String
+  createdAt      DateTime       @default(now())
+
+  @@index([conversationId])
+}
+
+// AI long-term memory: distilled facts the coach should remember.
+model MemoryFact {
+  id        String   @id @default(cuid())
+  childId   String
+  kind      String   // "preference" | "challenge" | "favorite" | "advice_given" ...
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([childId, kind])
+}
+
+// ─── Engagement ─────────────────────────────────────────────
+enum NotificationType {
+  ACTIVITY_READY
+  MILESTONE_SOON
+  ROUTINE_REMINDER
+  WEEKLY_REFLECTION
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  child     Child            @relation(fields: [childId], references: [id], onDelete: Cascade)
+  childId   String
+  type      NotificationType
+  title     String
+  body      String
+  readAt    DateTime?
+  scheduledFor DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([childId])
+}
+
+model ParentAchievement {
+  id       String    @id @default(cuid())
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  key      String
+  label    String
+  earnedAt DateTime?
+
+  @@unique([userId, key])
+}
+
+model Bookmark {
+  id         String   @id @default(cuid())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  articleId  String
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, articleId])
+}

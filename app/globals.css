@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Soft Organic Minimalism — semantic tokens ── */
+:root {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --bg: 250 248 243;      /* ivory */
+  --card: 255 255 255;    /* white */
+  --card-2: 242 237 228;  /* warm beige */
+  --ink: 58 62 58;        /* warm dark gray (never pure black) */
+  --muted: 140 143 135;   /* soft gray-green */
+  --line: 233 227 216;    /* warm hairline */
+  --primary: 78 135 108;  /* sage green */
+}
+
+.dark {
+  --bg: 21 23 26;
+  --card: 30 33 37;
+  --card-2: 38 42 46;
+  --ink: 232 233 228;     /* soft ivory (never pure white) */
+  --muted: 154 160 154;
+  --line: 44 48 53;
+  --primary: 127 176 147; /* lighter sage for dark */
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  html, body { overflow-x: hidden; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 { @apply font-display; }
+  ::selection { background: rgb(var(--primary) / 0.18); }
+  :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 2px; border-radius: 8px; }
+}
+
+@layer components {
+  /* typography scale */
+  .text-hero { @apply font-display font-extrabold tracking-[-0.02em] text-[2rem] leading-[1.08]; }
+  .t-h1 { @apply font-display font-bold tracking-[-0.015em] text-[1.6rem] leading-[1.15]; }
+  .t-h2 { @apply font-display font-bold tracking-[-0.01em] text-[1.3rem] leading-tight; }
+  .t-h3 { @apply font-display font-semibold text-[1.05rem] leading-snug; }
+  .t-body { @apply text-[0.95rem] leading-relaxed; }
+  .t-caption { @apply text-[0.8rem] leading-normal text-muted; }
+  .h-title { @apply font-display font-bold tracking-[-0.01em]; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-muted; }
+
+  /* surfaces */
+  .card { @apply rounded-[1.75rem] border border-line bg-card shadow-soft; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold; }
+
+  /* buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all duration-200 active:scale-[0.97];
+    min-height: 48px;
+  }
+  .btn-primary { @apply btn bg-primary text-white shadow-soft hover:brightness-[1.04]; }
+  .btn-soft { @apply btn bg-card-2 text-ink hover:brightness-95; }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* fail-safe entrance: base state visible, animation only enhances */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.reveal-up { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
