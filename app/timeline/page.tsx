@@ -81,6 +81,15 @@ export default function Timeline() {
           })}
         </div>
       </div>
+
+      <div className="card reveal-up p-4">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">About this content</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">
+          This roadmap reflects general, evidence-informed pediatric development guidelines — it&apos;s a reference, not a
+          diagnosis. For physical or medical concerns, talk to your pediatrician; for social-emotional or behavioral
+          questions, a child psychologist is often the better specialist.
+        </p>
+      </div>
     </div>
   );
 }

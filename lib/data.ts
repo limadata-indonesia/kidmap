@@ -156,6 +156,20 @@ export const ACTIVITIES: Activity[] = [
     science: "Meaningful contribution builds a sense of competence — the root of genuine confidence, more than praise alone.",
     outcome: "Autonomy and a 'I can do it' identity.",
   },
+  {
+    id: "a9", title: "Take turns rolling a ball", category: "social", minutes: 10, difficulty: "Easy", ageRange: "2–3 yrs",
+    summary: "Sit facing each other and roll a ball back and forth, naming whose turn it is.",
+    materials: ["A soft ball"], prep: "Clear a small space on the floor.",
+    science: "Turn-taking is the earliest building block of reciprocal play and conversation — it's how toddlers learn 'my turn, your turn' before they can say it.",
+    outcome: "Early turn-taking and shared attention with another person.",
+  },
+  {
+    id: "a10", title: "Teddy bear tea party", category: "social", minutes: 10, difficulty: "Easy", ageRange: "2–4 yrs",
+    summary: "Set up a pretend tea party with stuffed animals and 'serve' everyone.",
+    materials: ["Stuffed animals", "Play cups (or real empty cups)"], prep: "Line up 2–3 'guests'.",
+    science: "Pretend play with others — even imaginary ones — rehearses real social scripts like greeting, sharing, and caring for someone else's needs.",
+    outcome: "Pretend-play skills and early empathy practice.",
+  },
 ];
 
 // ── development timeline ──
@@ -206,6 +220,7 @@ export type TrackerMilestone = {
   category: CategoryKey;
   typicalRange: string;
   achieved?: boolean;
+  custom?: boolean;
 };
 export const TRACKER: TrackerMilestone[] = [
   { id: "m1", label: "First words", category: "language", typicalRange: "9–14 months", achieved: true },
@@ -213,9 +228,11 @@ export const TRACKER: TrackerMilestone[] = [
   { id: "m3", label: "Running", category: "motor", typicalRange: "18–24 months", achieved: true },
   { id: "m4", label: "Two-word phrases", category: "language", typicalRange: "18–30 months", achieved: true },
   { id: "m5", label: "Scribbles / drawing", category: "creativity", typicalRange: "15–30 months", achieved: false },
-  { id: "m6", label: "Pretend play", category: "social", typicalRange: "24–36 months", achieved: false },
-  { id: "m7", label: "Toilet training", category: "executive", typicalRange: "24–42 months", achieved: false },
-  { id: "m8", label: "Jumping with both feet", category: "motor", typicalRange: "24–36 months", achieved: false },
+  { id: "m6", label: "Parallel play (plays near, not yet with, other children)", category: "social", typicalRange: "18–30 months", achieved: true },
+  { id: "m7", label: "Pretend play", category: "social", typicalRange: "24–36 months", achieved: false },
+  { id: "m8", label: "Shares or takes turns with help", category: "social", typicalRange: "24–36 months", achieved: false },
+  { id: "m9", label: "Toilet training", category: "executive", typicalRange: "24–42 months", achieved: false },
+  { id: "m10", label: "Jumping with both feet", category: "motor", typicalRange: "24–36 months", achieved: false },
 ];
 
 // ── growth journal (auto memories) ──

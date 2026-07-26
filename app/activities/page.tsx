@@ -5,6 +5,7 @@ import { clsx } from "clsx";
 import { ACTIVITIES, CATEGORIES, catLabel, catColor } from "@/lib/data";
 import { TINT } from "@/lib/colors";
 import { Icon } from "@/components/Icon";
+import { useApp } from "@/lib/store";
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -16,9 +17,9 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 }
 
 export default function Activities() {
+  const { doneActivities, toggleActivityDone } = useApp();
   const [cat, setCat] = useState("all");
   const [open, setOpen] = useState<string | null>(ACTIVITIES[0].id);
-  const [done, setDone] = useState<Set<string>>(new Set());
   const list = cat === "all" ? ACTIVITIES : ACTIVITIES.filter((a) => a.category === cat);
 
   return (
@@ -58,7 +59,7 @@ export default function Activities() {
                 <span className="flex-1">
                   <span className="flex items-center gap-2">
                     <span className="font-bold text-ink">{a.title}</span>
-                    {done.has(a.id) && <Icon name="CircleCheck" className="h-4 w-4 text-green" />}
+                    {doneActivities.includes(a.id) && <Icon name="CircleCheck" className="h-4 w-4 text-green" />}
                   </span>
                   <span className="block text-xs text-muted">{catLabel(a.category)} · {a.minutes} min · {a.difficulty}</span>
                 </span>
@@ -78,10 +79,10 @@ export default function Activities() {
                   </div>
                   <Detail label="Expected outcome">{a.outcome}</Detail>
                   <button
-                    onClick={() => setDone((s) => { const n = new Set(s); n.has(a.id) ? n.delete(a.id) : n.add(a.id); return n; })}
-                    className={clsx("w-full", done.has(a.id) ? "btn-soft" : "btn-primary")}
+                    onClick={() => toggleActivityDone(a.id)}
+                    className={clsx("w-full", doneActivities.includes(a.id) ? "btn-soft" : "btn-primary")}
                   >
-                    {done.has(a.id) ? "Completed ✓" : "Mark as done"}
+                    {doneActivities.includes(a.id) ? "Completed ✓" : "Mark as done"}
                   </button>
                 </div>
               )}

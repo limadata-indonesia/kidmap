@@ -8,6 +8,7 @@ import { ageInMonths, formatAge, stageLabel, todayContent, catLabel, catColor, R
 import { TINT } from "@/lib/colors";
 import { Icon } from "@/components/Icon";
 import { Ring } from "@/components/Ring";
+import { HelpSheet, HelpButton } from "@/components/HelpSheet";
 
 const MOODS = [
   { key: "great", icon: "Laugh", label: "Great", color: "green" },
@@ -15,6 +16,104 @@ const MOODS = [
   { key: "ok", icon: "Meh", label: "Okay", color: "amber" },
   { key: "tough", icon: "Frown", label: "Tough", color: "orange" },
 ];
+
+const GOAL_PRESETS = [
+  "Track milestones with confidence",
+  "Get daily activity ideas",
+  "Understand my child better",
+  "Feel less anxious about parenting",
+];
+
+function GoalCard({
+  goal,
+  setGoal,
+  childName,
+  streak,
+  achieved,
+  memories,
+}: {
+  goal?: string;
+  setGoal: (g: string) => void;
+  childName: string;
+  streak: number;
+  achieved: number;
+  memories: number;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(goal ?? "");
+
+  function save(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    setGoal(trimmed);
+    setEditing(false);
+  }
+
+  if (!goal || editing) {
+    return (
+      <section className="card reveal-up p-5" style={{ animationDelay: "0.02s" }}>
+        <div className="flex items-center gap-2">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Icon name="Compass" className="h-4 w-4" />
+          </span>
+          <p className="text-sm font-bold text-ink">Why are you using KidMap?</p>
+        </div>
+        <p className="mt-2 text-xs leading-relaxed text-muted">
+          Setting a purpose helps KidMap — and you — know what progress with {childName} should actually look like.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {GOAL_PRESETS.map((g) => (
+            <button key={g} onClick={() => save(g)} className="chip border border-line bg-card-2 text-ink">
+              {g}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex gap-2">
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Or write your own..."
+            className="flex-1 rounded-2xl border border-line bg-card-2 px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none"
+          />
+          <button onClick={() => save(draft)} disabled={!draft.trim()} className="btn-primary !px-4 !py-2.5 text-xs disabled:opacity-40">
+            Save
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="card reveal-up p-5" style={{ animationDelay: "0.02s" }}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2">
+          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Icon name="Compass" className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="eyebrow">Your purpose</p>
+            <p className="mt-0.5 text-sm font-bold text-ink">{goal}</p>
+          </div>
+        </div>
+        <button
+          onClick={() => {
+            setDraft(goal);
+            setEditing(true);
+          }}
+          aria-label="Edit goal"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-card-2 text-muted"
+        >
+          <Icon name="Pencil" className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-muted">
+        In the last week: <b className="text-ink">{achieved} milestones</b> celebrated, a{" "}
+        <b className="text-ink">{streak}-day</b> streak, and <b className="text-ink">{memories} memories</b> saved. Real
+        momentum toward your goal — not a race, just steady progress.
+      </p>
+    </section>
+  );
+}
 
 function StatPill({ icon, color, value, label }: { icon: string; color: string; value: string; label: string }) {
   return (
@@ -41,11 +140,12 @@ function TipCard({ color, icon, label, text, delay }: { color: string; icon: str
 }
 
 export default function Home() {
-  const { child, mood, setMood, journal, tracker, theme, toggleTheme } = useApp();
+  const { child, mood, setMood, journal, tracker, goal, setGoal, theme, toggleTheme } = useApp();
   const months = ageInMonths(child.birthday);
   const achieved = tracker.filter((m) => m.achieved).length;
   const t = useMemo(() => todayContent(child), [child]);
   const [greeting, setGreeting] = useState("Hello");
+  const [showHelp, setShowHelp] = useState(false);
   useEffect(() => {
     const h = new Date().getHours();
     setGreeting(h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
@@ -64,6 +164,7 @@ export default function Home() {
           <p className="mt-0.5 text-xs text-muted">{stageLabel(months)} · today</p>
         </div>
         <div className="flex items-center gap-2">
+          <HelpButton onClick={() => setShowHelp(true)} />
           <button aria-label="Notifications" className="relative grid h-10 w-10 place-items-center rounded-full border border-line bg-card text-ink">
             <Icon name="Bell" className="h-[18px] w-[18px]" />
             <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-coral ring-2 ring-card" />
@@ -76,6 +177,52 @@ export default function Home() {
           </span>
         </div>
       </header>
+
+      <HelpSheet
+        open={showHelp}
+        onClose={() => setShowHelp(false)}
+        title="What this page is for"
+        subtitle={`Your daily development snapshot for ${child.name}.`}
+        sections={[
+          {
+            icon: "Home",
+            label: "What this is",
+            text: `A fresh set of recommendations every day, built around ${child.name}'s exact age and stage — the goal is one clear thing to focus on, not a wall of information.`,
+          },
+          {
+            icon: "Sparkles",
+            label: "What to expect",
+            text: "A few minutes a day: one development focus, one 10-minute activity, and a quick check-in — not homework, just a gentle daily guide.",
+          },
+          {
+            icon: "LineChart",
+            label: "What's covered here",
+            text: "Your purpose for using KidMap, today's development focus & brain-growth note, a 10-minute activity, your growth stats (milestones, streak, memories), the daily routine, and quick tips on learning, nutrition, sleep, and parenting.",
+          },
+          {
+            icon: "Check",
+            label: "How to use it",
+            text: "Tap the activity card to try it, log your mood in the check-in below, and add milestones or journal memories as they happen — the page updates itself each day, nothing to fill in by hand.",
+          },
+          {
+            icon: "Brain",
+            label: "Reading the numbers",
+            text: "The ring shows progress on today's brain-development focus. The three stats below it are milestones reached so far, your daily-use streak, and memories saved in the journal.",
+          },
+        ]}
+        footerHref="/coach"
+        footerLabel="Have a question about your child? Ask KidMap Coach"
+      />
+
+      {/* purpose / goal — background context for everything below */}
+      <GoalCard
+        goal={goal}
+        setGoal={setGoal}
+        childName={child.name}
+        streak={7}
+        achieved={achieved}
+        memories={journal.length}
+      />
 
       {/* today focus */}
       <section className="card reveal-up p-5" style={{ animationDelay: "0.04s" }}>

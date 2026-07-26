@@ -10,8 +10,13 @@ type AppState = {
   addJournal: (e: JournalEntry) => void;
   tracker: TrackerMilestone[];
   toggleMilestone: (id: string) => void;
+  addMilestone: (label: string, category: TrackerMilestone["category"]) => void;
+  doneActivities: string[];
+  toggleActivityDone: (id: string) => void;
   mood?: string;
   setMood: (m: string) => void;
+  goal?: string;
+  setGoal: (g: string) => void;
   theme: "light" | "dark";
   toggleTheme: () => void;
   hydrated: boolean;
@@ -28,7 +33,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [child, setChildState] = useState<Child>(seedChild);
   const [journal, setJournal] = useState<JournalEntry[]>(JOURNAL_SEED);
   const [tracker, setTracker] = useState<TrackerMilestone[]>(TRACKER);
+  const [doneActivities, setDoneActivities] = useState<string[]>([]);
   const [mood, setMoodState] = useState<string | undefined>();
+  const [goal, setGoalState] = useState<string | undefined>();
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [hydrated, setHydrated] = useState(false);
 
@@ -40,7 +47,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (s.child) setChildState(s.child);
         if (s.journal) setJournal(s.journal);
         if (s.tracker) setTracker(s.tracker);
+        if (s.doneActivities) setDoneActivities(s.doneActivities);
         if (s.mood) setMoodState(s.mood);
+        if (s.goal) setGoalState(s.goal);
       }
       const t = localStorage.getItem("kidmap-theme") as "light" | "dark" | null;
       const initial = t ?? (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -52,9 +61,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem("kidmap", JSON.stringify({ child, journal, tracker, mood }));
+      localStorage.setItem("kidmap", JSON.stringify({ child, journal, tracker, doneActivities, mood, goal }));
     } catch {}
-  }, [child, journal, tracker, mood, hydrated]);
+  }, [child, journal, tracker, doneActivities, mood, goal, hydrated]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -70,8 +79,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addJournal: (e) => setJournal((j) => [e, ...j]),
     tracker,
     toggleMilestone: (id) => setTracker((t) => t.map((m) => (m.id === id ? { ...m, achieved: !m.achieved } : m))),
+    addMilestone: (label, category) =>
+      setTracker((t) => [
+        ...t,
+        { id: `custom-${Date.now()}`, label, category, typicalRange: "Added by you", achieved: false, custom: true },
+      ]),
+    doneActivities,
+    toggleActivityDone: (id) =>
+      setDoneActivities((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id])),
     mood,
     setMood: setMoodState,
+    goal,
+    setGoal: setGoalState,
     theme,
     toggleTheme: () => setTheme((t) => (t === "light" ? "dark" : "light")),
     hydrated,

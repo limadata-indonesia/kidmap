@@ -4,6 +4,7 @@ import {
   Home, CalendarClock, MessageSquareHeart, Award, Plus, ChevronRight, ChevronLeft,
   Baby, Heart, Smile, Meh, Frown, Laugh, Angry, Clock, Ruler, Weight, Globe,
   ArrowRight, Check, CircleCheck, Bell, Search, Settings, LineChart, Camera, X,
+  HelpCircle, Compass, Pencil,
   type LucideIcon, type LucideProps,
 } from "lucide-react";
 
@@ -13,6 +14,7 @@ const MAP: Record<string, LucideIcon> = {
   Home, CalendarClock, MessageSquareHeart, Award, Plus, ChevronRight, ChevronLeft,
   Baby, Heart, Smile, Meh, Frown, Laugh, Angry, Clock, Ruler, Weight, Globe,
   ArrowRight, Check, CircleCheck, Bell, Search, Settings, LineChart, Camera, X,
+  HelpCircle, Compass, Pencil,
 };
 
 export function Icon({ name, ...props }: { name: string } & LucideProps) {

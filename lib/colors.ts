@@ -23,6 +23,19 @@ export const TEXT: Record<string, string> = {
   primary: "text-primary",
 };
 
+// solid (non-opacity) backgrounds, e.g. for progress bars
+export const BAR: Record<string, string> = {
+  blue: "bg-blue",
+  green: "bg-green",
+  orange: "bg-orange",
+  purple: "bg-purple",
+  pink: "bg-pink",
+  teal: "bg-teal",
+  amber: "bg-amber",
+  indigo: "bg-indigo",
+  primary: "bg-primary",
+};
+
 export const STROKE: Record<string, string> = {
   blue: "stroke-blue",
   green: "stroke-green",
